@@ -61,7 +61,7 @@ OSC_LISTEN_IP = "127.0.0.1"  # accept messages from this computer only
 OSC_LISTEN_PORT = 8000
 
 UNREAL_IP = "127.0.0.1"  # Unreal runs on this computer
-UNREAL_PORT = 8001
+UNREAL_PORT = 8002  # BP_LightTrack.ResponsePort in Unreal (8001 is taken by OSC_Receive)
 
 # Unreal -> Python: a sound was played, the participant may respond.
 OSC_START_ADDRESS = "/lighttrack/start"
