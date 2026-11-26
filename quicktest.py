@@ -29,7 +29,7 @@ SPEED_M_PER_S = 2.0 # marker speed with the joystick pushed all the way
 DPAD_STEP_M = 0.1   # how far one D-pad press moves the marker
 CHECKS_PER_S = 50   # how often the input is read
 
-track = LightTrack("/dev/cu.usbmodem1101", TRACK_START_M, TRACK_END_M, 30) # 30 LEDs / m
+track = LightTrack(None, TRACK_START_M, TRACK_END_M, 30) # 30 LEDs / m
 
 # Use the first controller pygame can find, or the keyboard if there is none.
 pygame.init()

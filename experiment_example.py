@@ -34,7 +34,7 @@ from lighttrack import LightTrack
 #
 # These are the values a new user is most likely to change.
 
-PORT = "COM5"
+PORT = None  # None = find the Arduino automatically, or e.g. "COM5"
 
 TRACK_START_M = 1.0
 TRACK_END_M = 13.0

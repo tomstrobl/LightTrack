@@ -77,15 +77,19 @@ make flash     # upload, then open the serial monitor
 make ports     # list connected boards
 ```
 
+On Windows, run `make` from Git Bash (the Makefile needs `sh` and `awk`), e.g. with `winget install ArduinoSA.CLI ezwinports.make`.
+
 The Arduino does not need to know the physical distance range. Python sends the required number of LED positions when it connects.
 
 ---
 
 ## Python setup
 
-Install the required packages:
+Install the required packages, ideally in a virtual environment:
 
 ```bash
+python -m venv .venv
+.venv/Scripts/activate       # Windows (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
@@ -107,6 +111,9 @@ On macOS or Linux, the serial port may look more like:
 ```python
 port="/dev/cu.usbmodem101"
 ```
+
+With `port=None` (the default), LightTrack uses the first connected Arduino it finds.
+The example scripts and `quicktest.py` do this.
 
 ### Basic use
 

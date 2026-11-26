@@ -13,6 +13,21 @@ number and colour to the Arduino.
 
 import time
 import serial
+from serial.tools import list_ports
+
+# USB vendor ID of Arduino boards (the Nano R4 reports this one).
+ARDUINO_VID = 0x2341
+
+
+def find_arduino_port():
+    """Return the serial port of the first connected Arduino, e.g. "COM5"."""
+    ports = [p for p in list_ports.comports() if p.vid == ARDUINO_VID]
+    if not ports:
+        raise RuntimeError(
+            "No Arduino found. Plug in the LightTrack controller "
+            "or pass the port explicitly."
+        )
+    return ports[0].device
 
 
 class LightTrack:
@@ -21,7 +36,7 @@ class LightTrack:
     RED = (255, 0, 0)
     GREEN = (0, 255, 0)
 
-    def __init__(self, port, start_m=1, end_m=13, leds_per_m=30):
+    def __init__(self, port=None, start_m=1, end_m=13, leds_per_m=30):
         """
         Connect to LightTrack and describe the physical LED track.
 
@@ -29,7 +44,7 @@ class LightTrack:
         ----------
         port
             Arduino serial port, for example "COM5" or
-            "/dev/cu.usbmodem101".
+            "/dev/cu.usbmodem101". None finds the first connected Arduino.
 
         start_m
             Physical position of the first LED, in metres.
@@ -55,6 +70,9 @@ class LightTrack:
         self.position_m = self.start_m
 
         # Open the USB serial connection to the Arduino.
+        if port is None:
+            port = find_arduino_port()
+        self.port = port
         self.serial = serial.Serial(port, 115200, timeout=1)
 
         # Many Arduino boards restart when the serial connection opens.
