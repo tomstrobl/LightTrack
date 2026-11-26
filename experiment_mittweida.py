@@ -36,10 +36,12 @@ from lighttrack import LightTrack
 #
 # These are the values a new user is most likely to change.
 
-PORT = "/dev/cu.usbmodem101"
+PORT = None  # None = find the Arduino automatically, or e.g. "COM5"
 
-TRACK_START_M = 1.0  # first LED 1 m from the participant
-TRACK_END_M = 20.0  # last LED 20 m from the participant
+# Same response range as in the virtual test in Unreal, where the loudspeaker can be
+# placed between 0.25 m and 18.5 m (the sounds are played at 0.8 m to 17.8 m).
+TRACK_START_M = 0.25  # first LED 0.25 m from the participant
+TRACK_END_M = 18.5  # last LED 18.5 m from the participant
 LEDS_PER_M = 30  # 30 LEDs per metre
 
 # Position of the marker when the experiment starts.
@@ -71,6 +73,10 @@ OSC_END_ADDRESS = "/lighttrack/end"
 
 # Python -> Unreal: the confirmed response distance in metres.
 OSC_RESPONSE_ADDRESS = "/lighttrack/response"
+
+# Python -> Unreal: where the marker is right now, in metres. Sent during a trial whenever
+# the marker moves, so the experimenter can follow it on the Unreal screen.
+OSC_POSITION_ADDRESS = "/lighttrack/position"
 
 
 def start_osc_server(messages):
@@ -111,15 +117,20 @@ def wait_for_unreal(messages):
             pass
 
 
-def get_response(track, controller, position_m):
+def get_response(track, controller, position_m, unreal):
     """
     Wait until the participant confirms a LightTrack response.
 
     The current marker position is passed into this function and returned
     again, so the marker can stay at the same position between trials.
+
+    While the participant moves the marker, its position is sent to Unreal.
     """
 
     previous_dpad = 0
+
+    # The last position sent to Unreal (None = nothing sent in this trial yet).
+    sent_m = None
 
     # A button that is already held when the trial starts does not count.
     # The participant has to press it again.
@@ -163,6 +174,11 @@ def get_response(track, controller, position_m):
         # The marker snaps to the nearest LED, but position_m keeps the exact
         # value, so slow joystick movements add up until the next LED is reached.
         shown_m = track.show(position_m)
+
+        # Tell Unreal when the marker has moved to another LED.
+        if shown_m != sent_m:
+            unreal.send_message(OSC_POSITION_ADDRESS, round(shown_m, 3))
+            sent_m = shown_m
 
         # Xbox A confirms the current response.
         a_pressed = controller.get_button(0)
@@ -233,6 +249,7 @@ def main():
                 track,
                 controller,
                 position_m,
+                unreal,
             )
             response_m = round(position_m, 3)
 
